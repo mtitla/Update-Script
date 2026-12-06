@@ -62,14 +62,9 @@ chmod +x update.sh
 ## Usage
 
 ```bash
-./update.sh
-```
-
-or, if installed to your `$PATH`:
-
-```bash
 update
 ```
+
 
 Answer the two prompts as they come:
 

@@ -47,8 +47,8 @@ update
 - Arch Linux (or an Arch-based distro)
 - `sudo` privileges for the pacman step
 - At least one AUR helper installed:
-  - [`paru`](https://github.com/Morganamilo/paru)
-  - [`yay`](https://github.com/Jguer/yay)
+  - [`paru`](https://aur.archlinux.org/paru.git)
+  - [`yay`](https://aur.archlinux.org/yay.git)
 
 ## Installation
 
@@ -56,12 +56,7 @@ update
 git clone https://github.com/your-username/update.git
 cd update
 chmod +x update.sh
-```
-
-Optionally put it in your `$PATH`:
-
-```bash
-sudo cp update.sh /usr/local/bin/update
+./update.sh
 ```
 
 ## Usage

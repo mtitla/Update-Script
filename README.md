@@ -28,7 +28,7 @@ which AUR helper runs.
    (Paru/Yay) :
    ```
 5. Runs the chosen helper (`paru` or `yay`) to sync and upgrade AUR and
-   devel packages, including the package-exclusion prompt they normally
+   including the package-exclusion prompt they normally
    show (e.g. `Packages to exclude (eg: 1 2 3, 1-3):`).
 
 So a full run looks like:

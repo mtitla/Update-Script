@@ -1,5 +1,6 @@
 #include <iostream>
 #include <cstdlib>
+#include <fstream>
 #include <string>
 void pacmanBanner() {
     std::cout << R"(
@@ -11,52 +12,91 @@ void pacmanBanner() {
                                               |_|                        
 )" << "\n";
     }
+
 void aurBanner() {
     std::cout << R"(
-    _   _   _ ____    _   _           _       _       
-   / \ | | | |  _ \  | | | |_ __   __| | __ _| |_ ___ 
-  / _ \| | | | |_) | | | | | '_ \ / _` |/ _` | __/ _ \
- / ___ \ |_| |  _ <  | |_| | |_) | (_| | (_| | ||  __/
-/_/   \_\___/|_| \_\  \___/| .__/ \__,_|\__,_|\__\___|
-                           |_|
-		
-		)" << "\n";
+    _    ____ _____   _   _           _       _       
+   / \  |  _ \_   _| | | | |_ __   __| | __ _| |_ ___ 
+  / _ \ | |_) || |   | | | | '_ \ / _` |/ _` | __/ _ \
+ / ___ \|  __/ | |   | |_| | |_) | (_| | (_| | ||  __/
+/_/   \_\_|    |_|    \___/| .__/ \__,_|\__,_|\__\___|
+                           |_|                        
+)" << "\n";
     }
+
+void aptBanner() {
+    std::cout << R"(
+    _    ____ _____   _   _ ____  ____    _  _____ _____ 
+   / \  |  _ \_   _| | | | |  _ \|  _ \  / \|_   _| ____|
+  / _ \ | |_) || |   | | | | |_) | | | |/ _ \ | | |  _|  
+ / ___ \|  __/ | |   | |_| |  __/| |_| / ___ \| | | |___ 
+/_/   \_\_|    |_|    \___/|_|   |____/_/   \_\_| |_____|
+)" << "\n";
+    }
+
+void dnfBanner() {
+    std::cout << R"(
+ ____  _   _ _____   _   _           _       _       
+|  _ \| \ | |  ___| | | | |_ __   __| | __ _| |_ ___ 
+| | | |  \| | |_    | | | | '_ \ / _` |/ _` | __/ _ \
+| |_| | |\  |  _|   | |_| | |_) | (_| | (_| | ||  __/
+|____/|_| \_|_|      \___/| .__/ \__,_|\__,_|\__\___|
+                          |_|
+)" << "\n";
+}
 int main()
 {	
 	while(true)
 	{
-	std::string ChoiceUpdate;
-	std::cout << "(AUR/Pacman) : ";
-	std::cin >> ChoiceUpdate;
-	if(ChoiceUpdate == "Pacman" || ChoiceUpdate == "pacman" || ChoiceUpdate == "PACMAN")
-	{
-        pacmanBanner();
-	    std::system("sudo pacman -Syu");
-	}
-	else if(ChoiceUpdate == "AUR" || ChoiceUpdate == "aur")
-	{
-        aurBanner();
-		std::string ChoiceHelper;
-		std::cout << "(Paru/Yay) : ";
-		std::cin >> ChoiceHelper;
-		if(ChoiceHelper == "Paru" ||  ChoiceHelper == "paru" || ChoiceHelper == "PARU")
-	        {
-			std::system("paru -Syu");
-		}
-		else if(ChoiceHelper == "Yay" ||  ChoiceHelper == "yay" || ChoiceHelper == "YAY")
-	        {
-			std::system("yay -Syu");
-		}
-		else {
-			std::cerr << "Choice Error\n";
-		}
+        std::ifstream file("/etc/os-release");
+        std::string line;
+        std::string distro;
+        while (std::getline(file, line)) {
+            if (line.rfind("ID=", 0) == 0) {
+                distro = line.substr(3);
+                break;
+            }
+        }
 
-	}
-	else {
-		std::cerr << "Choice Error\n";
-	}
-	std::cout << "\n";
+    if(distro == "arch" || distro == "cachyos" || distro == "manjaro" || distro == "artix" || distro == "blackarch" || distro == "endeavouros") {
+	    std::string PacmanChoiceUpdate;
+	    std::cout << "(AUR/Pacman) : ";
+	    std::cin >> PacmanChoiceUpdate;
+	    if(PacmanChoiceUpdate == "Pacman" || PacmanChoiceUpdate == "pacman" || PacmanChoiceUpdate == "PACMAN") {
+            pacmanBanner();
+	        std::system("sudo pacman -Syu");
+	    }
+	    else if(PacmanChoiceUpdate == "AUR" || PacmanChoiceUpdate == "aur") {
+            aurBanner();
+		    std::string ChoiceHelper;
+		    std::cout << "(Paru/Yay) : ";
+		    std::cin >> ChoiceHelper;
+		    if(ChoiceHelper == "Paru" ||  ChoiceHelper == "paru" || ChoiceHelper == "PARU") {
+			    std::system("paru -Syu");
+		    }
+		    else if(ChoiceHelper == "Yay" ||  ChoiceHelper == "yay" || ChoiceHelper == "YAY") {
+			    std::system("yay -Syu");
+		    }
+		    else {
+			    std::cerr << "Choice Error\n";
+		    }
+
+        }	
+	    else {
+		    std::cerr << "Choice Error\n";
+	    }
+    }
+    
+    else if(distro == "debian" || distro == "ubuntu" || distro == "linuxmint" || distro == "zorin" || distro == "pop" || distro == "kali" || distro == "lmde" || distro == "elementary" || distro == "neon" || distro == "deepin" || distro == "mx" || distro == "antix" || distro == "raspbian" || distro == "parrot") {
+        aptBanner();
+        std::system("sudo apt update && sudo apt upgrade -y");
+    }
+
+    else if(distro == "fedora" || distro == "rhel" || distro == "centos" || distro == "rocky" || distro == "almalinux" || distro == "ol" || distro == "amzn" || distro == "nobara" || distro == "ultramarine" || distro == "mageia") {
+        dnfBanner();
+        std::system("sudo dnf upgrade --refresh");
+    }
+    std::cout << "\n";
 	std::cout << "Press Ctrl C to quit\n";
 	std::cout << "\n";
 	}

@@ -1,6 +1,6 @@
 # update
 
-A tiny shell script for Arch Linux that walks you through updating **pacman**
+A tiny C++ cli-tool for Arch Linux that walks you through updating **pacman**
 and the **AUR**, one step at a time, instead of running everything blindly.
 
 It prompts you at each stage so you stay in control of what gets updated and

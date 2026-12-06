@@ -90,11 +90,13 @@ int main()
     else if(distro == "debian" || distro == "ubuntu" || distro == "linuxmint" || distro == "zorin" || distro == "pop" || distro == "kali" || distro == "lmde" || distro == "elementary" || distro == "neon" || distro == "deepin" || distro == "mx" || distro == "antix" || distro == "raspbian" || distro == "parrot") {
         aptBanner();
         std::system("sudo apt update && sudo apt upgrade -y");
+        break;
     }
 
     else if(distro == "fedora" || distro == "rhel" || distro == "centos" || distro == "rocky" || distro == "almalinux" || distro == "ol" || distro == "amzn" || distro == "nobara" || distro == "ultramarine" || distro == "mageia") {
         dnfBanner();
         std::system("sudo dnf upgrade --refresh");
+        break;
     }
     std::cout << "\n";
 	std::cout << "Press Ctrl C to quit\n";

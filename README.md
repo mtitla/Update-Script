@@ -53,8 +53,8 @@ update
 ## Installation
 
 ```bash
-git clone https://github.com/your-username/update.git
-cd update
+git clone https://github.com/mtitla/Update-Script
+cd Update-Script
 chmod +x update.sh
 ./update.sh
 ```

@@ -89,7 +89,7 @@ int main()
     
     else if(distro == "debian" || distro == "ubuntu" || distro == "linuxmint" || distro == "zorin" || distro == "pop" || distro == "kali" || distro == "lmde" || distro == "elementary" || distro == "neon" || distro == "deepin" || distro == "mx" || distro == "antix" || distro == "raspbian" || distro == "parrot") {
         aptBanner();
-        std::system("sudo apt update && sudo apt upgrade -y");
+        std::system("sudo apt update && sudo apt full-upgrade -y");
         break;
     }
 

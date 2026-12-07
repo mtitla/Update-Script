@@ -10,12 +10,10 @@ SOURCE_DIR="/usr/share/Update-Script"
 BINARY="/usr/bin/update"
 
 TEMP_DIR=$(mktemp -d)
-BACKUP_DIR="$TEMP_DIR/backup"
 
 cleanup() {
     rm -rf "$TEMP_DIR"
 }
-
 trap cleanup EXIT
 
 echo "================================"
@@ -23,29 +21,34 @@ echo "       Update-Script Updater"
 echo "================================"
 
 # Check dependencies
-for cmd in curl jq tar g++ install; do
+for cmd in curl jq tar g++ install find sort; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "Missing dependency: $cmd"
         exit 1
     fi
 done
 
-# Get latest release information
+# Check installation
+if [[ ! -f "$SOURCE_DIR/VERSION" ]]; then
+    echo "Update-Script is not installed correctly."
+    exit 1
+fi
+
+# Read installed version
+LOCAL_VERSION=$(tr -d '\r\n' < "$SOURCE_DIR/VERSION")
+
+if [[ -z "$LOCAL_VERSION" ]]; then
+    echo "Could not read installed version."
+    exit 1
+fi
+
+# Get latest release
 echo "Checking GitHub for updates..."
 
 RELEASE=$(curl -fsSL "$API_URL")
 
 REMOTE_VERSION=$(jq -er '.tag_name | ltrimstr("v")' <<< "$RELEASE")
 TARBALL_URL=$(jq -er '.tarball_url' <<< "$RELEASE")
-
-# Read installed version
-if [[ -f "$SOURCE_DIR/VERSION" ]]; then
-    LOCAL_VERSION=$(<"$SOURCE_DIR/VERSION")
-elif [[ -f "VERSION" ]]; then
-    LOCAL_VERSION=$(<"VERSION")
-else
-    LOCAL_VERSION="0.0.0"
-fi
 
 echo "Installed version: $LOCAL_VERSION"
 echo "Latest version:   $REMOTE_VERSION"
@@ -56,11 +59,14 @@ if [[ "$LOCAL_VERSION" == "$REMOTE_VERSION" ]]; then
     exit 0
 fi
 
-if [[ "$(printf '%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" | sort -V | tail -n 1)" != "$REMOTE_VERSION" ]]; then
+LATEST_VERSION=$(printf '%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" | sort -V | tail -n 1)
+
+if [[ "$LATEST_VERSION" == "$LOCAL_VERSION" ]]; then
     echo "Your installed version is newer than GitHub."
     exit 0
 fi
 
+# Ask before updating
 echo
 read -r -p "A new version is available. Update? [y/N]: " answer
 
@@ -74,10 +80,10 @@ case "$answer" in
         ;;
 esac
 
-# Download source archive
+# Download source
 echo "Downloading source..."
 
-curl -fL "$TARBALL_URL" -o "$TEMP_DIR/source.tar.gz"
+curl -fsSL "$TARBALL_URL" -o "$TEMP_DIR/source.tar.gz"
 
 # Extract source
 mkdir -p "$TEMP_DIR/source"
@@ -90,22 +96,23 @@ if [[ -z "$EXTRACTED_DIR" ]]; then
     exit 1
 fi
 
-# Validate source files
-for file in update.cpp setup.sh VERSION; do
+# Validate files
+for file in update.cpp setup.sh VERSION README.md; do
     if [[ ! -f "$EXTRACTED_DIR/$file" ]]; then
         echo "Missing source file: $file"
         exit 1
     fi
 done
 
-DOWNLOADED_VERSION=$(<"$EXTRACTED_DIR/VERSION")
+# Verify downloaded version
+DOWNLOADED_VERSION=$(tr -d '\r\n' < "$EXTRACTED_DIR/VERSION")
 
 if [[ "$DOWNLOADED_VERSION" != "$REMOTE_VERSION" ]]; then
     echo "Version verification failed."
     exit 1
 fi
 
-# Compile before installation
+# Compile
 echo "Compiling new version..."
 
 g++ "$EXTRACTED_DIR/update.cpp" -o "$TEMP_DIR/update"
@@ -115,20 +122,10 @@ if [[ ! -x "$TEMP_DIR/update" ]]; then
     exit 1
 fi
 
-# Prepare installation and backup
-sudo mkdir -p "$SOURCE_DIR"
-mkdir -p "$BACKUP_DIR"
-
-if [[ -d "$SOURCE_DIR" ]]; then
-    sudo cp -a "$SOURCE_DIR/." "$BACKUP_DIR/source/" 2>/dev/null || true
-fi
-
-if [[ -f "$BINARY" ]]; then
-    sudo cp -a "$BINARY" "$BACKUP_DIR/update"
-fi
-
 # Install source files
 echo "Installing source files..."
+
+sudo install -d "$SOURCE_DIR"
 
 sudo install -m 644 "$EXTRACTED_DIR/update.cpp" "$SOURCE_DIR/update.cpp"
 sudo install -m 644 "$EXTRACTED_DIR/VERSION" "$SOURCE_DIR/VERSION"
@@ -139,8 +136,9 @@ sudo install -m 644 "$EXTRACTED_DIR/README.md" "$SOURCE_DIR/README.md"
 echo "Installing binary..."
 
 sudo install -m 755 "$TEMP_DIR/update" "$BINARY"
-sed -i "s/$LOCAL_VERSION/$REMOTE_VERSION/g" VERSION
+
 echo "================================"
 echo "Update completed successfully!"
 echo "Version: $REMOTE_VERSION"
 echo "================================"
+

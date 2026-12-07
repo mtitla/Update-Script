@@ -139,8 +139,7 @@ sudo install -m 644 "$EXTRACTED_DIR/README.md" "$SOURCE_DIR/README.md"
 echo "Installing binary..."
 
 sudo install -m 755 "$TEMP_DIR/update" "$BINARY"
-
-echo
+sed -i "s/$LOCAL_VERSION/$REMOTE_VERSION/g" VERSION
 echo "================================"
 echo "Update completed successfully!"
 echo "Version: $REMOTE_VERSION"

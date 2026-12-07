@@ -107,7 +107,10 @@ void transactionalBanner() {
       |_|
 )" << "\n";
 }
-int main() {	
+int main() {
+    std::cout << " \n";
+    std::cout << "Update script by Mtitla\n";
+    std::cout << " \n";
 	while(true)
 	{
         std::ifstream file("/etc/os-release");

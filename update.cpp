@@ -43,8 +43,71 @@ void dnfBanner() {
                           |_|
 )" << "\n";
 }
-int main()
-{	
+void portageBanner() {
+    std::cout << R"(
+ ____            _                     _   _           _       _       
+|  _ \ ___  _ __| |_ __ _  __ _  ___  | | | |_ __   __| | __ _| |_ ___ 
+| |_) / _ \| '__| __/ _` |/ _` |/ _ \ | | | | '_ \ / _` |/ _` | __/ _ \
+|  __/ (_) | |  | || (_| | (_| |  __/ | |_| | |_) | (_| | (_| | ||  __/
+|_|   \___/|_|   \__\__,_|\__, |\___|  \___/| .__/ \__,_|\__,_|\__\___|
+                          |___/             |_|                        
+)" << "\n";
+}
+void xbpsBanner() {
+    std::cout << R"(
+__  ______  ____  ____    _   _           _       _       
+\ \/ / __ )|  _ \/ ___|  | | | |_ __   __| | __ _| |_ ___ 
+ \  /|  _ \| |_) \___ \  | | | | '_ \ / _` |/ _` | __/ _ \
+ /  \| |_) |  __/ ___) | | |_| | |_) | (_| | (_| | ||  __/
+/_/\_\____/|_|   |____/   \___/| .__/ \__,_|\__,_|\__\___|
+                               |_|                        
+)" << "\n";
+}
+void apkBanner() {
+    std::cout << R"(
+    _    ____  _  __  _   _           _       _       
+   / \  |  _ \| |/ / | | | |_ __   __| | __ _| |_ ___ 
+  / _ \ | |_) | ' /  | | | | '_ \ / _` |/ _` | __/ _ \
+ / ___ \|  __/| . \  | |_| | |_) | (_| | (_| | ||  __/
+/_/   \_\_|   |_|\_\  \___/| .__/ \__,_|\__,_|\__\___|
+                           |_|                        
+)" << "\n";
+}
+void paludisBanner() {
+    std::cout << R"(
+ ____       _           _ _       _   _           _       _       
+|  _ \ __ _| |_   _  __| (_)___  | | | |_ __   __| | __ _| |_ ___ 
+| |_) / _` | | | | |/ _` | / __| | | | | '_ \ / _` |/ _` | __/ _ \
+|  __/ (_| | | |_| | (_| | \__ \ | |_| | |_) | (_| | (_| | ||  __/
+|_|   \__,_|_|\__,_|\__,_|_|___/  \___/| .__/ \__,_|\__,_|\__\___|
+                                       |_|                        
+)" << "\n";
+}
+void zypperBanner() {
+    std::cout << R"(
+ _____                             _   _           _       _       
+|__  /   _ _ __  _ __   ___ _ __  | | | |_ __   __| | __ _| |_ ___ 
+  / / | | | '_ \| '_ \ / _ \ '__| | | | | '_ \ / _` |/ _` | __/ _ \
+ / /| |_| | |_) | |_) |  __/ |    | |_| | |_) | (_| | (_| | ||  __/
+/____\__, | .__/| .__/ \___|_|     \___/| .__/ \__,_|\__,_|\__\___|
+     |___/|_|   |_|                     |_|                        
+)" << "\n";
+}
+void transactionalBanner() {
+    std::cout << R"(
+ _____                               _   _                   _ 
+|_   _| __ __ _ _ __  ___  __ _  ___| |_(_) ___  _ __   __ _| |
+  | || '__/ _` | '_ \/ __|/ _` |/ __| __| |/ _ \| '_ \ / _` | |
+  | || | | (_| | | | \__ \ (_| | (__| |_| | (_) | | | | (_| | |
+ _|_||_|  \__,_|_| |_|___/\__,_|\___|\__|_|\___/|_| |_|\__,_|_|
+| | | |_ __   __| | __ _| |_ ___                               
+| | | | '_ \ / _` |/ _` | __/ _ \                              
+| |_| | |_) | (_| | (_| | ||  __/                              
+ \___/| .__/ \__,_|\__,_|\__\___|                              
+      |_|
+)" << "\n";
+}
+int main() {	
 	while(true)
 	{
         std::ifstream file("/etc/os-release");
@@ -92,10 +155,55 @@ int main()
         break;
     }
 
-    else if(distro == "fedora" || distro == "rhel" || distro == "centos" || distro == "rocky" || distro == "almalinux" || distro == "ol" || distro == "amzn" || distro == "nobara" || distro == "ultramarine" || distro == "mageia") {
+    else if(distro == "fedora" || distro == "rhel" || distro == "centos" || distro == "rocky" || distro == "almalinux" || distro == "ol" || distro == "amzn" || distro == "nobara" || distro == "ultramarine") {
         dnfBanner();
         std::system("sudo dnf upgrade --refresh");
         break;
+    }
+
+    else if(distro == "gentoo") {
+        portageBanner();
+        std::system("sudo emerge --sync && sudo emerge -avuDN @world");
+        break;
+    }
+    
+    else if(distro == "void") {
+        xbpsBanner();
+        std::system("sudo xbps-install -Syu");
+        break;
+    }
+    
+    else if(distro == "alpine") {
+        apkBanner();
+        std::system("sudo apk update && sudo apk upgrade");
+        break;
+    }
+    else if(distro == "exherbo") {
+        paludisBanner();
+        std::system("sudo cave resolve world -x");
+        break;
+    }
+
+    else if(distro == "opensuse-leap" || distro == "sles" || distro == "sled") {
+        zypperBanner();
+        std::system("sudo zypper refresh && sudo zypper update");
+        break;
+    }
+    
+    else if(distro == "opensuse-tumbleweed" || distro == "opensuse-slowroll") {
+        zypperBanner();
+        std::system("sudo zypper refresh && sudo zypper dup");
+        break;
+    }
+    
+    else if(distro == "opensuse-microos" || distro == "sl-micro" || distro == "opensuse-aeon" || distro == "opensuse-kalpa") {
+        transactionalBanner();
+        std::system("sudo transactional-update");
+        break;
+    }
+
+    else {
+        std::cout << "Oops! Distro not supported or there is a problem!\n";
     }
     std::cout << "\n";
 	std::cout << "Press Ctrl C to quit\n";

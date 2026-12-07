@@ -3,75 +3,217 @@
 
 set -Eeuo pipefail
 
+# ==========================================
+# Update-Script Configuration
+# ==========================================
+
 REPO="mtitla/Update-Script"
 API_URL="https://api.github.com/repos/$REPO/releases/latest"
 
 SOURCE_DIR="/usr/share/Update-Script"
 BINARY="/usr/bin/update"
+COMMAND_LINK="/usr/local/bin/update-setup"
+
+BACKUP_ROOT="/var/backups/Update-Script"
 
 TEMP_DIR=$(mktemp -d)
+TIMESTAMP=$(date +%Y%m%d-%H%M%S)
+BACKUP_DIR="$BACKUP_ROOT/$TIMESTAMP"
+
+# Backup state
+BACKUP_CREATED=false
+SOURCE_EXISTED=false
+BINARY_EXISTED=false
+LINK_EXISTED=false
+
+# ==========================================
+# Cleanup
+# ==========================================
 
 cleanup() {
     rm -rf "$TEMP_DIR"
 }
+
 trap cleanup EXIT
+
+# ==========================================
+# Rollback
+# ==========================================
+
+rollback() {
+    local failed=false
+
+    echo
+    echo "================================"
+    echo "       Restoring Backup"
+    echo "================================"
+
+    if [[ "$BACKUP_CREATED" != true ]]; then
+        echo "No complete backup available."
+        return 1
+    fi
+
+    # Restore source directory
+    if [[ "$SOURCE_EXISTED" == true ]]; then
+        if ! sudo rm -rf "$SOURCE_DIR" ||
+           ! sudo cp -a "$BACKUP_DIR/source" "$SOURCE_DIR"; then
+            echo "Failed to restore source files."
+            failed=true
+        fi
+    else
+        if ! sudo rm -rf "$SOURCE_DIR"; then
+            echo "Failed to remove incomplete source directory."
+            failed=true
+        fi
+    fi
+
+    # Restore executable
+    if [[ "$BINARY_EXISTED" == true ]]; then
+        if ! sudo install -m 755 "$BACKUP_DIR/update" "$BINARY"; then
+            echo "Failed to restore executable."
+            failed=true
+        fi
+    else
+        if ! sudo rm -f "$BINARY"; then
+            echo "Failed to remove incomplete executable."
+            failed=true
+        fi
+    fi
+
+    # Restore command link
+    if [[ "$LINK_EXISTED" == true ]]; then
+        if ! sudo rm -f "$COMMAND_LINK" ||
+           ! sudo cp -a "$BACKUP_DIR/command" "$COMMAND_LINK"; then
+            echo "Failed to restore command link."
+            failed=true
+        fi
+    else
+        if ! sudo rm -f "$COMMAND_LINK"; then
+            echo "Failed to remove incomplete command link."
+            failed=true
+        fi
+    fi
+
+    if [[ "$failed" == true ]]; then
+        echo "WARNING: Rollback was not fully successful."
+        echo "Backup location: $BACKUP_DIR"
+        return 1
+    fi
+
+    echo "Previous version restored successfully."
+    echo "Backup location: $BACKUP_DIR"
+    return 0
+}
+
+# ==========================================
+# Banner
+# ==========================================
 
 echo "================================"
 echo "       Update-Script Updater"
 echo "================================"
 
-# Check dependencies
-for cmd in curl jq tar g++ install find sort; do
+# ==========================================
+# Check Dependencies
+# ==========================================
+
+for cmd in curl jq tar g++ install find sort date mktemp; do
     if ! command -v "$cmd" >/dev/null 2>&1; then
         echo "Missing dependency: $cmd"
         exit 1
     fi
 done
 
-# Check installation
+if ! command -v sudo >/dev/null 2>&1; then
+    echo "Missing dependency: sudo"
+    exit 1
+fi
+
+# ==========================================
+# Check Installation
+# ==========================================
+
 if [[ ! -f "$SOURCE_DIR/VERSION" ]]; then
     echo "Update-Script is not installed correctly."
     exit 1
 fi
 
-# Read installed version
-LOCAL_VERSION=$(tr -d '\r\n' < "$SOURCE_DIR/VERSION")
-
-if [[ -z "$LOCAL_VERSION" ]]; then
-    echo "Could not read installed version."
+if [[ ! -x "$BINARY" ]]; then
+    echo "The update executable is missing or not executable."
     exit 1
 fi
 
-# Get latest release
+# ==========================================
+# Read Installed Version
+# ==========================================
+
+LOCAL_VERSION=$(tr -d '\r\n' < "$SOURCE_DIR/VERSION")
+
+if [[ ! "$LOCAL_VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "Invalid installed version: $LOCAL_VERSION"
+    exit 1
+fi
+
+# ==========================================
+# Get Latest Release
+# ==========================================
+
+echo
 echo "Checking GitHub for updates..."
 
-RELEASE=$(curl -fsSL "$API_URL")
+if ! RELEASE=$(curl -fsSL --retry 3 --retry-delay 2 "$API_URL"); then
+    echo "Failed to contact GitHub."
+    exit 1
+fi
 
-REMOTE_VERSION=$(jq -er '.tag_name | ltrimstr("v")' <<< "$RELEASE")
-TARBALL_URL=$(jq -er '.tarball_url' <<< "$RELEASE")
+if ! REMOTE_VERSION=$(jq -er '.tag_name | ltrimstr("v")' <<< "$RELEASE"); then
+    echo "Could not read latest release version."
+    exit 1
+fi
 
+if ! TARBALL_URL=$(jq -er '.tarball_url' <<< "$RELEASE"); then
+    echo "Could not find release download URL."
+    exit 1
+fi
+
+if [[ ! "$REMOTE_VERSION" =~ ^[0-9]+(\.[0-9]+)*$ ]]; then
+    echo "Invalid release version: $REMOTE_VERSION"
+    exit 1
+fi
+
+echo
 echo "Installed version: $LOCAL_VERSION"
-echo "Latest version:   $REMOTE_VERSION"
+echo "Latest version:    $REMOTE_VERSION"
 
-# Compare versions
+# ==========================================
+# Compare Versions
+# ==========================================
+
 if [[ "$LOCAL_VERSION" == "$REMOTE_VERSION" ]]; then
+    echo
     echo "You are using the latest version."
     exit 0
 fi
 
-LATEST_VERSION=$(printf '%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" | sort -V | tail -n 1)
+LATEST_VERSION=$(printf '%s\n' "$LOCAL_VERSION" "$REMOTE_VERSION" |
+    sort -V | tail -n 1)
 
 if [[ "$LATEST_VERSION" == "$LOCAL_VERSION" ]]; then
+    echo
     echo "Your installed version is newer than GitHub."
     exit 0
 fi
 
-# Ask before updating
+# ==========================================
+# Ask Before Updating
+# ==========================================
+
 echo
-read -r -p "A new version is available. Update? [y/N]: " answer
+read -r -p "A new version is available. Update? [y/N]: " answer || true
 
 case "$answer" in
-    y|Y)
+    y|Y|yes|YES|Yes)
+        echo
         echo "Starting update..."
         ;;
     *)
@@ -80,65 +222,213 @@ case "$answer" in
         ;;
 esac
 
-# Download source
+# ==========================================
+# Download Source
+# ==========================================
+
+echo
 echo "Downloading source..."
 
-curl -fsSL "$TARBALL_URL" -o "$TEMP_DIR/source.tar.gz"
+if ! curl -fL --retry 3 --retry-delay 2 \
+    "$TARBALL_URL" -o "$TEMP_DIR/source.tar.gz"; then
+    echo "Download failed."
+    exit 1
+fi
 
-# Extract source
+# ==========================================
+# Extract Source
+# ==========================================
+
+echo "Extracting source..."
+
 mkdir -p "$TEMP_DIR/source"
-tar -xzf "$TEMP_DIR/source.tar.gz" -C "$TEMP_DIR/source"
 
-EXTRACTED_DIR=$(find "$TEMP_DIR/source" -mindepth 1 -maxdepth 1 -type d -print -quit)
+if ! tar -xzf "$TEMP_DIR/source.tar.gz" -C "$TEMP_DIR/source"; then
+    echo "Failed to extract source archive."
+    exit 1
+fi
+
+EXTRACTED_DIR=$(find "$TEMP_DIR/source" \
+    -mindepth 1 -maxdepth 1 -type d -print -quit)
 
 if [[ -z "$EXTRACTED_DIR" ]]; then
     echo "Could not find extracted source directory."
     exit 1
 fi
 
-# Validate files
-for file in update.cpp setup.sh VERSION README.md; do
+# ==========================================
+# Validate Required Files
+# ==========================================
+
+echo "Validating downloaded files..."
+
+for file in update.cpp setup.sh update-setup VERSION README.md; do
     if [[ ! -f "$EXTRACTED_DIR/$file" ]]; then
         echo "Missing source file: $file"
         exit 1
     fi
 done
 
-# Verify downloaded version
+# ==========================================
+# Verify Downloaded Version
+# ==========================================
+
 DOWNLOADED_VERSION=$(tr -d '\r\n' < "$EXTRACTED_DIR/VERSION")
 
 if [[ "$DOWNLOADED_VERSION" != "$REMOTE_VERSION" ]]; then
     echo "Version verification failed."
+    echo "Release version:   $REMOTE_VERSION"
+    echo "Downloaded version: $DOWNLOADED_VERSION"
     exit 1
 fi
 
-# Compile
+echo "Version verification successful."
+
+# ==========================================
+# Compile New Version
+# ==========================================
+
+echo
 echo "Compiling new version..."
 
-g++ "$EXTRACTED_DIR/update.cpp" -o "$TEMP_DIR/update"
-
-if [[ ! -x "$TEMP_DIR/update" ]]; then
+if ! g++ "$EXTRACTED_DIR/update.cpp" -o "$TEMP_DIR/update"; then
     echo "Compilation failed."
     exit 1
 fi
 
-# Install source files
-echo "Installing source files..."
+if [[ ! -x "$TEMP_DIR/update" ]]; then
+    echo "Compiled executable is invalid."
+    exit 1
+fi
 
-sudo install -d "$SOURCE_DIR"
+echo "Compilation successful."
 
-sudo install -m 644 "$EXTRACTED_DIR/update.cpp" "$SOURCE_DIR/update.cpp"
-sudo install -m 644 "$EXTRACTED_DIR/VERSION" "$SOURCE_DIR/VERSION"
-sudo install -m 755 "$EXTRACTED_DIR/setup.sh" "$SOURCE_DIR/setup.sh"
-sudo install -m 644 "$EXTRACTED_DIR/README.md" "$SOURCE_DIR/README.md"
+# ==========================================
+# Create Backup
+# ==========================================
 
-# Install executable
-echo "Installing binary..."
+echo
+echo "Creating backup..."
 
-sudo install -m 755 "$TEMP_DIR/update" "$BINARY"
+if ! sudo install -d -m 700 "$BACKUP_DIR"; then
+    echo "Could not create backup directory."
+    exit 1
+fi
 
+# Backup source directory
+if [[ -d "$SOURCE_DIR" ]]; then
+    SOURCE_EXISTED=true
+
+    if ! sudo cp -a "$SOURCE_DIR" "$BACKUP_DIR/source"; then
+        echo "Failed to back up source directory."
+        exit 1
+    fi
+fi
+
+# Backup executable
+if [[ -f "$BINARY" ]]; then
+    BINARY_EXISTED=true
+
+    if ! sudo cp -a "$BINARY" "$BACKUP_DIR/update"; then
+        echo "Failed to back up executable."
+        exit 1
+    fi
+fi
+
+# Backup command link or existing file
+if [[ -e "$COMMAND_LINK" || -L "$COMMAND_LINK" ]]; then
+    LINK_EXISTED=true
+
+    if ! sudo cp -a "$COMMAND_LINK" "$BACKUP_DIR/command"; then
+        echo "Failed to back up update-setup command."
+        exit 1
+    fi
+fi
+
+BACKUP_CREATED=true
+
+echo "Backup created successfully."
+echo "Backup location: $BACKUP_DIR"
+
+# ==========================================
+# Install New Version
+# ==========================================
+
+echo
+echo "Installing new version..."
+
+if ! {
+    sudo install -d "$SOURCE_DIR" &&
+    sudo install -m 644 "$EXTRACTED_DIR/update.cpp" "$SOURCE_DIR/update.cpp" &&
+    sudo install -m 644 "$EXTRACTED_DIR/VERSION" "$SOURCE_DIR/VERSION" &&
+    sudo install -m 755 "$EXTRACTED_DIR/setup.sh" "$SOURCE_DIR/setup.sh" &&
+    sudo install -m 755 "$EXTRACTED_DIR/update-setup" "$SOURCE_DIR/update-setup" &&
+    sudo install -m 644 "$EXTRACTED_DIR/README.md" "$SOURCE_DIR/README.md" &&
+    sudo install -m 755 "$TEMP_DIR/update" "$BINARY" &&
+    sudo ln -sfn "$SOURCE_DIR/update-setup" "$COMMAND_LINK"
+}; then
+
+    echo
+    echo "Installation failed."
+
+    if ! rollback; then
+        echo "Manual recovery may be required."
+    fi
+
+    exit 1
+fi
+
+# ==========================================
+# Verify Installation
+# ==========================================
+
+echo
+echo "Verifying installation..."
+
+if [[ ! -x "$BINARY" ]] ||
+   [[ ! -x "$SOURCE_DIR/update-setup" ]] ||
+   [[ ! -f "$SOURCE_DIR/VERSION" ]] ||
+   [[ ! -L "$COMMAND_LINK" ]]; then
+
+    echo "Installation verification failed."
+
+    if ! rollback; then
+        echo "Manual recovery may be required."
+    fi
+
+    exit 1
+fi
+
+INSTALLED_VERSION=$(tr -d '\r\n' < "$SOURCE_DIR/VERSION")
+
+if [[ "$INSTALLED_VERSION" != "$REMOTE_VERSION" ]]; then
+    echo "Installed version does not match release version."
+
+    if ! rollback; then
+        echo "Manual recovery may be required."
+    fi
+
+    exit 1
+fi
+
+# ==========================================
+# Success
+# ==========================================
+
+echo
 echo "================================"
-echo "Update completed successfully!"
-echo "Version: $REMOTE_VERSION"
+echo "    Update Completed Successfully"
+echo "================================"
+echo
+echo "Previous version: $LOCAL_VERSION"
+echo "Current version:  $REMOTE_VERSION"
+echo
+echo "Backup location:"
+echo "$BACKUP_DIR"
+echo
+echo "You can now run:"
+echo "  update"
+echo "  update-setup"
+echo
 echo "================================"
 

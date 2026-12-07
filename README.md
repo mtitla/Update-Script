@@ -97,12 +97,18 @@ Compile the C++ source:
 ```bash
 chmod +x setup.sh
 ./setup.sh
+rm -rf Update-Script
 ```
 
 Then run it from anywhere:
 
 ```bash
 update
+```
+
+Also you can check updates with :
+```bash
+update-setup
 ```
 
 ## Requirements

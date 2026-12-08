@@ -8,7 +8,5 @@ else
 fi
 
 
-
-
 echo Please remove this directory
 echo and to check updates, run : update-setup

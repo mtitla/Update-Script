@@ -225,7 +225,7 @@ int main() {
 
     else if(distro == "chimera") {
         apkBanner();
-        std::system("sudo apk update && sudo apk upgrade --available");
+        std::system("doas apk update && doas apk upgrade --available");
         break;
     }
     

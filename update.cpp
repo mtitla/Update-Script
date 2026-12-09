@@ -107,9 +107,46 @@ void transactionalBanner() {
       |_|
 )" << "\n";
 }
+void pkgutilsBanner() {
+    std::cout << R"(
+ ____  _               _   _ _     
+|  _ \| | ____ _ _   _| |_(_) |___ 
+| |_) | |/ / _` | | | | __| | / __|
+|  __/|   < (_| | |_| | |_| | \__ \
+|_|   |_|\_\__, |\__,_|\__|_|_|___/
+           |___/                   
+)" << "\n";
+}
+void slackpkgBanner() {
+    std::cout << R"(
+ ____  _            _          _         
+/ ___|| | __ _  ___| | ___ __ | | ____ _ 
+\___ \| |/ _` |/ __| |/ / '_ \| |/ / _` |
+ ___) | | (_| | (__|   <| |_) |   < (_| |
+|____/|_|\__,_|\___|_|\_\ .__/|_|\_\__, |
+                        |_|        |___/ 
+)" << "\n";
+}
+void nixBanner() {
+    std::cout << R"(
+ _   _ _      
+| \ | (_)_  __
+|  \| | \ \/ /
+| |\  | |>  < 
+|_| \_|_/_/\_\
+)" << "\n";
+}
+void guixBanner() {
+    std::cout << R"(
+  ____       _      
+ / ___|_   _(_)_  __
+| |  _| | | | \ \/ /
+| |_| | |_| | |>  < 
+ \____|\__,_|_/_/\_\
+)" << "\n";
+}
+
 int main() {
-    std::cout << " \n";
-    std::cout << "Update script by Mtitla\n";
     std::cout << " \n";
 	while(true)
 	{
@@ -185,6 +222,13 @@ int main() {
         std::system("sudo apk update && sudo apk upgrade");
         break;
     }
+
+    else if(distro == "chimera") {
+        apkBanner();
+        std::system("sudo apk update && sudo apk upgrade --available");
+        break;
+    }
+    
     else if(distro == "exherbo") {
         paludisBanner();
         std::system("sudo cave resolve world -x");
@@ -206,6 +250,30 @@ int main() {
     else if(distro == "opensuse-microos" || distro == "sl-micro" || distro == "opensuse-aeon" || distro == "opensuse-kalpa") {
         transactionalBanner();
         std::system("sudo transactional-update");
+        break;
+    }
+
+    else if(distro == "crux") {
+        pkgutilsBanner();
+        std::system("sudo prt-get sysup");
+        break;
+    }
+    
+    else if(distro == "slackware") {
+        slackpkgBanner();
+        std::system("sudo slackpkg update && sudo slackpkg install-new && sudo slackpkg upgrade-all");
+        break;
+    }
+
+    else if(distro == "nixos") {
+        nixBanner();
+        std::system("sudo nixos-rebuild switch --upgrade");
+        break;
+    }
+
+    else if(distro == "guix") {
+        guixBanner();
+        std::system("guix pull && sudo guix system reconfigure /etc/config.scm");
         break;
     }
 

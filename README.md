@@ -97,6 +97,7 @@ Compile the C++ source:
 ```bash
 chmod +x setup.sh
 sudo bash setup.sh
+cd ..
 rm -rf Update-Script
 ```
 

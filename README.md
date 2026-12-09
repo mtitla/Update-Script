@@ -33,7 +33,6 @@ Instead of blindly executing updates, `update` gives you control over the update
 | openSUSE Tumbleweed | Zypper | `sudo zypper refresh && sudo zypper dup` |
 | openSUSE MicroOS / Aeon / Kalpa | transactional-update | `sudo transactional-update` |
 | SUSE Linux Micro | transactional-update | `sudo transactional-update` |
-| Chimera Linux | APK | `sudo apk update && sudo apk upgrade --available` |
 
 *Distribution support and update commands may evolve as the project is tested on more systems.*
 

@@ -222,12 +222,6 @@ int main() {
         std::system("sudo apk update && sudo apk upgrade");
         break;
     }
-
-    else if(distro == "chimera") {
-        apkBanner();
-        std::system("doas apk update && doas apk upgrade --available");
-        break;
-    }
     
     else if(distro == "exherbo") {
         paludisBanner();

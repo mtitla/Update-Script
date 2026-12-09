@@ -33,7 +33,10 @@ Instead of blindly executing updates, `update` gives you control over the update
 | openSUSE Tumbleweed | Zypper | `sudo zypper refresh && sudo zypper dup` |
 | openSUSE MicroOS / Aeon / Kalpa | transactional-update | `sudo transactional-update` |
 | SUSE Linux Micro | transactional-update | `sudo transactional-update` |
-
+| NixOS | nix | `nixos-rebuild switch --upgrade` |
+| Guix | guix | `guix pull && sudo guix system reconfigure /etc/config.scm` |
+| Slackware | slakpkg | `sudo slackpkg update && sudo slackpkg install-new && sudo slackpkg upgrade-all` |
+| Crux | pkgutils | `sudo prt-get sysup` |
 *Distribution support and update commands may evolve as the project is tested on more systems.*
 
 ## Arch Linux: Interactive Updates

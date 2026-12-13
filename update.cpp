@@ -73,6 +73,16 @@ void apkBanner() {
                            |_|                        
 )" << "\n";
 }
+void omarchyBanner() {
+    std::cout << R"(
+  ___                           _             _   _           _       _       
+ / _ \ _ __ ___   __ _ _ __ ___| |__  _   _  | | | |_ __   __| | __ _| |_ ___ 
+| | | | '_ ` _ \ / _` | '__/ __| '_ \| | | | | | | | '_ \ / _` |/ _` | __/ _ \
+| |_| | | | | | | (_| | | | (__| | | | |_| | | |_| | |_) | (_| | (_| | ||  __/
+ \___/|_| |_| |_|\__,_|_|  \___|_| |_|\__, |  \___/| .__/ \__,_|\__,_|\__\___|
+                                      |___/        |_|                        
+)" << "\n";
+}
 void paludisBanner() {
     std::cout << R"(
  ____       _           _ _       _   _           _       _       
@@ -164,7 +174,7 @@ int main() {
             }
         }
 
-    if(distro == "arch" || distro == "cachyos" || distro == "manjaro" || distro == "artix" || distro == "blackarch" || distro == "endeavouros" || distro == "omarchy") {
+    if(distro == "arch" || distro == "cachyos" || distro == "manjaro" || distro == "artix" || distro == "blackarch" || distro == "endeavouros") {
 	    std::string PacmanChoiceUpdate;
 	    std::cout << "(AUR/Pacman) : ";
 	    std::cin >> PacmanChoiceUpdate;
@@ -191,6 +201,12 @@ int main() {
 	    else {
 		    std::cerr << "Choice Error\n";
 	    }
+    }
+
+    else if(distro == "omarchy") {
+        omarchyBanner();
+        std::system("omarchy update");
+        break;
     }
     
     else if(distro == "debian" || distro == "ubuntu" || distro == "linuxmint" || distro == "zorin" || distro == "pop" || distro == "kali" || distro == "lmde" || distro == "elementary" || distro == "neon" || distro == "deepin" || distro == "mx" || distro == "antix" || distro == "raspbian" || distro == "parrot") {

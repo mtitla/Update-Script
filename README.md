@@ -38,6 +38,7 @@ Instead of blindly executing updates, `update` gives you control over the update
 | Slackware | slackpkg | `sudo slackpkg update && sudo slackpkg install-new && sudo slackpkg upgrade-all` |
 | Crux | pkgutils | `sudo prt-get sysup` |
 | KaOS | Pacman | `sudo pacman -Syu` |
+| Omarchy | Pacman | `omarchy update` |
 
 *Distribution support and update commands may evolve as the project is tested on more systems.*
 

@@ -164,7 +164,7 @@ int main() {
             }
         }
 
-    if(distro == "arch" || distro == "cachyos" || distro == "manjaro" || distro == "artix" || distro == "blackarch" || distro == "endeavouros") {
+    if(distro == "arch" || distro == "cachyos" || distro == "manjaro" || distro == "artix" || distro == "blackarch" || distro == "endeavouros" || distro == "omarchy") {
 	    std::string PacmanChoiceUpdate;
 	    std::cout << "(AUR/Pacman) : ";
 	    std::cin >> PacmanChoiceUpdate;

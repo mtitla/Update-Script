@@ -137,24 +137,6 @@ void slackpkgBanner() {
                         |_|        |___/ 
 )" << "\n";
 }
-void nixBanner() {
-    std::cout << R"(
- _   _ _      
-| \ | (_)_  __
-|  \| | \ \/ /
-| |\  | |>  < 
-|_| \_|_/_/\_\
-)" << "\n";
-}
-void guixBanner() {
-    std::cout << R"(
-  ____       _      
- / ___|_   _(_)_  __
-| |  _| | | | \ \/ /
-| |_| | |_| | |>  < 
- \____|\__,_|_/_/\_\
-)" << "\n";
-}
 
 int main() {
     std::cout << " \n";
@@ -274,19 +256,6 @@ int main() {
         std::system("sudo slackpkg update && sudo slackpkg install-new && sudo slackpkg upgrade-all");
         break;
     }
-
-    else if(distro == "nixos") {
-        nixBanner();
-        std::system("sudo nixos-rebuild switch --upgrade");
-        break;
-    }
-
-    else if(distro == "guix") {
-        guixBanner();
-        std::system("guix pull && sudo guix system reconfigure /etc/config.scm");
-        break;
-    }
-
 
     else {
         std::cout << "Oops! Distro not supported or there is a problem!\n";

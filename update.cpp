@@ -287,11 +287,6 @@ int main() {
         break;
     }
 
-    else if(distro == "kaos") {
-        pacmanBanner();
-        std::system("sudo pacman -Syu");
-        break;
-    }
 
     else {
         std::cout << "Oops! Distro not supported or there is a problem!\n";
